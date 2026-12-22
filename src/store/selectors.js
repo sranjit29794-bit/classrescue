@@ -28,6 +28,28 @@ export function recentActivity(state, limit = 5) {
   return [...state.disruptions].sort((a, b) => b.timestamp - a.timestamp).slice(0, limit);
 }
 
+export function allHistory(state) {
+  const days = {
+    ...(state.days || {}),
+    [state.activeDate]: {
+      disruptions: state.disruptions,
+      sample: Boolean(state.sample),
+    },
+  };
+  const records = [];
+  Object.entries(days).forEach(([dateKey, day]) => {
+    if (!day || !Array.isArray(day.disruptions)) return;
+    day.disruptions.forEach((record) => {
+      records.push({
+        ...record,
+        date: dateKey,
+        sample: Boolean(day.sample),
+      });
+    });
+  });
+  return records.sort((a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp);
+}
+
 export function buildGroups(timetable, original, groupBy = "class") {
   const keyOf = (entry) => (groupBy === "room" ? entry.room : groupBy === "teacher" ? entry.teacher : entry.class);
   const keys = [];

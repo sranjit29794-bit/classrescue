@@ -1,10 +1,13 @@
-import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Scissors, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Database, Scissors, ShieldCheck, Sparkles } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
 import Panel, { PanelHeader } from "@/components/Panel";
 import StatCard from "@/components/StatCard";
 import TimetableGrid from "@/components/TimetableGrid";
 import ActivityFeed from "@/components/ActivityFeed";
 import { formatDateLabel } from "@/lib/format";
+import { EXAMPLE_SENTENCES } from "@/lib/parser";
 import { useStore } from "@/store/ClassRescueContext";
 import { buildGroups, dashboardStats, recentActivity, timetableStatus } from "@/store/selectors";
 
@@ -33,13 +36,21 @@ const BANNER = {
 };
 
 export default function Dashboard() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const navigate = useNavigate();
+  const [demoLoaded, setDemoLoaded] = useState(false);
+
   const status = timetableStatus(state);
   const stats = dashboardStats(state);
   const activity = recentActivity(state);
   const groups = buildGroups(state.timetable, state.original, "class");
   const banner = BANNER[status.key] || BANNER.clear;
   const BannerIcon = banner.icon;
+
+  function handleLoadDemo() {
+    dispatch({ type: "load-demo-data" });
+    setDemoLoaded(true);
+  }
 
   return (
     <div className="space-y-6">
@@ -57,8 +68,27 @@ export default function Dashboard() {
           <ActionButton to="/schedule" size="sm" variant="secondary" icon={CalendarDays}>
             Schedule
           </ActionButton>
+          <ActionButton size="sm" variant="secondary" icon={Database} onClick={handleLoadDemo}>
+            Load demo data
+          </ActionButton>
         </div>
       </div>
+
+      {demoLoaded ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C7D7FE] bg-[#EFF4FF] px-4 py-3">
+          <p className="text-[14px] text-heading">
+            Sample data loaded for the previous three weekdays. Today stays untouched.
+          </p>
+          <div className="flex items-center gap-2">
+            <ActionButton to="/schedule" size="sm" variant="secondary">
+              View in Schedule
+            </ActionButton>
+            <ActionButton to="/history" size="sm" variant="ghost">
+              View History
+            </ActionButton>
+          </div>
+        </div>
+      ) : null}
 
       <div className="cr-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Scheduled classes" value={stats.total} hint="Sessions in the active timetable" icon={CalendarDays} tone="blue" />
@@ -92,6 +122,30 @@ export default function Dashboard() {
           ) : null}
         </div>
       </div>
+
+      <Panel>
+        <PanelHeader
+          title="Try it"
+          subtitle="Click a sample report to open the Disruption Center with the text prefilled"
+          action={
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-primary">
+              <Sparkles className="h-3.5 w-3.5" /> Interactive samples
+            </span>
+          }
+        />
+        <div className="flex flex-wrap gap-2 p-5 sm:p-6">
+          {EXAMPLE_SENTENCES.map((sentence) => (
+            <button
+              key={sentence}
+              type="button"
+              onClick={() => navigate({ to: "/disrupt", search: { q: sentence } })}
+              className="rounded-full border border-border bg-surface-subtle px-3.5 py-2 text-[13px] font-medium text-heading transition-colors duration-150 hover:border-primary/50 hover:bg-[#EFF4FF] hover:text-primary"
+            >
+              {sentence}
+            </button>
+          ))}
+        </div>
+      </Panel>
 
       <Panel>
         <PanelHeader

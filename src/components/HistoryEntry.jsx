@@ -1,4 +1,4 @@
-import { formatRange, formatTimestamp } from "@/lib/format";
+import { formatDateLabel, formatRange, formatTimestamp } from "@/lib/format";
 import { HISTORY_STATUS_CLASS } from "@/components/StatusBadge";
 import { cn } from "@/lib/utils";
 
@@ -6,7 +6,19 @@ export default function HistoryEntry({ record }) {
   return (
     <li className="cr-panel p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-2xl text-[14px] font-semibold leading-6 text-heading">“{record.message}”</p>
+        <div className="min-w-0 space-y-1">
+          {record.date ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[12px] font-medium tabular-nums text-primary">{formatDateLabel(record.date)}</span>
+              {record.sample ? (
+                <span className="rounded-full border border-[#C7D7FE] bg-[#EFF4FF] px-2 py-0.5 text-[12px] font-medium text-[#1D4ED8]">
+                  Sample data
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          <p className="max-w-2xl text-[14px] font-semibold leading-6 text-heading">“{record.message}”</p>
+        </div>
         <div className="flex items-center gap-2">
           <span className={cn("rounded-full border px-2.5 py-0.5 text-[12px] font-medium", HISTORY_STATUS_CLASS[record.status])}>{record.status}</span>
           <span className="font-mono text-[12px] tabular-nums text-muted-foreground">{formatTimestamp(record.timestamp)}</span>

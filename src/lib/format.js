@@ -48,6 +48,20 @@ export function todayDateKey() {
   return toDateKey(new Date());
 }
 
+export function previousWeekdays(count = 3, baseDateKey = todayDateKey()) {
+  const base = parseDateKey(baseDateKey) || new Date();
+  const cursor = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  const dates = [];
+  while (dates.length < count) {
+    cursor.setDate(cursor.getDate() - 1);
+    const day = cursor.getDay();
+    if (day !== 0 && day !== 6) {
+      dates.push(toDateKey(cursor));
+    }
+  }
+  return dates;
+}
+
 export function parseDateKey(dateKey) {
   const [y, m, d] = String(dateKey || "").split("-").map(Number);
   if (!y || !m || !d) return null;

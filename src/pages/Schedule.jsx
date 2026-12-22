@@ -263,12 +263,14 @@ export default function Schedule() {
             <span
               className={cn(
                 "rounded-full border px-2.5 py-0.5 text-[12px] font-medium",
-                activeDateChanged
+                state.sample
                   ? "border-[#C7D7FE] bg-[#EFF4FF] text-[#1D4ED8]"
-                  : "border-border bg-[#F2F4F7] text-foreground"
+                  : activeDateChanged
+                    ? "border-[#C7D7FE] bg-[#EFF4FF] text-[#1D4ED8]"
+                    : "border-border bg-[#F2F4F7] text-foreground"
               )}
             >
-              {activeDateChanged ? "Modified schedule" : "Default timetable"}
+              {state.sample ? "Sample data" : activeDateChanged ? "Modified schedule" : "Default timetable"}
             </span>
           </div>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
@@ -515,7 +517,7 @@ export default function Schedule() {
       <Panel>
         <PanelHeader
           title={view === "original" ? `Original timeline · ${formatDateLabel(state.activeDate)}` : `Day timeline · ${formatDateLabel(state.activeDate)}`}
-          subtitle={activeDateChanged ? "10:00 AM – 1:00 PM · Hourly slots" : "Default timetable · 10:00 AM – 1:00 PM"}
+          subtitle={state.sample ? "Sample data · 10:00 AM – 1:00 PM" : activeDateChanged ? "10:00 AM – 1:00 PM · Hourly slots" : "Default timetable · 10:00 AM – 1:00 PM"}
           action={
             <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[12px] tabular-nums text-muted-foreground">
               {filteredEntries.length} session{filteredEntries.length === 1 ? "" : "s"}

@@ -1,9 +1,17 @@
 import { createSeedState } from "@/lib/data";
-import { todayDateKey } from "@/lib/format";
+import { parseDateKey, previousWeekdays, todayDateKey } from "@/lib/format";
 import { buildNotice } from "@/lib/notices";
+import { parseDisruption } from "@/lib/parser";
+import { analyzeImpact } from "@/lib/scheduler";
 import { validateTimetable } from "@/lib/validator";
 
 export const STORAGE_KEY = "classrescue-v1";
+
+const DEMO_SCENARIOS = [
+  "Patil sir is on leave after 11.",
+  "Room 302 is unavailable from 12 PM.",
+  "Kulkarni sir is unavailable for the entire day.",
+];
 
 function createDayData() {
   const base = createSeedState();
@@ -13,6 +21,7 @@ function createDayData() {
     blocks: base.blocks,
     disruptions: base.disruptions,
     notices: base.notices,
+    sample: false,
   };
 }
 
@@ -25,6 +34,7 @@ function normalizeDay(incoming) {
     blocks: Array.isArray(src.blocks) ? src.blocks : [],
     disruptions: Array.isArray(src.disruptions) ? src.disruptions : [],
     notices: Array.isArray(src.notices) ? src.notices : [],
+    sample: Boolean(src.sample),
   };
 }
 
@@ -35,6 +45,7 @@ function snapshotDay(state) {
     blocks: state.blocks.map((b) => ({ ...b })),
     disruptions: state.disruptions.map((d) => ({ ...d })),
     notices: state.notices.map((n) => ({ ...n })),
+    sample: Boolean(state.sample),
   };
 }
 
@@ -98,13 +109,46 @@ function historyRecord(proposal, status, at) {
   };
 }
 
+function buildSampleDay(dateKey, sentence) {
+  let dayState = createAppInitialState(dateKey);
+  const parsed = parseDisruption(sentence);
+  const d = parseDateKey(dateKey) || new Date();
+  const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 30).getTime();
+
+  if (parsed && !parsed.clarification) {
+    const impact = analyzeImpact({ timetable: dayState.timetable, blocks: dayState.blocks, disruption: parsed });
+    if (impact.changes.length > 0) {
+      const proposalId = `sample-prop-${dateKey}`;
+      dayState = reducer(dayState, {
+        type: "set-proposal",
+        proposal: {
+          id: proposalId,
+          disruptionId: `sample-dis-${dateKey}`,
+          disruption: parsed,
+          block: impact.block,
+          changes: impact.changes,
+          proposedTimetable: impact.proposedTimetable,
+          createdAt: at,
+        },
+      });
+      dayState = reducer(dayState, { type: "apply", proposalId, at });
+    } else {
+      dayState = reducer(dayState, { type: "record-no-impact", disruption: parsed, at });
+    }
+  }
+
+  return {
+    ...snapshotDay(dayState),
+    sample: true,
+  };
+}
+
 export function reducer(state, action) {
   switch (action.type) {
     case "hydrate": {
       const incoming = action.state || {};
       const today = action.today || todayDateKey();
 
-      // New multi-date storage shape
       if (incoming.days && typeof incoming.days === "object" && !Array.isArray(incoming.days)) {
         const activeDate = typeof incoming.activeDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(incoming.activeDate) ? incoming.activeDate : today;
         const days = {};
@@ -125,7 +169,6 @@ export function reducer(state, action) {
         };
       }
 
-      // Migrate legacy single-day saved data to today
       const migratedDay = normalizeDay(incoming);
       return {
         activeDate: today,
@@ -154,6 +197,26 @@ export function reducer(state, action) {
         proposal: null,
         applyResult: null,
         applyError: "",
+      };
+    }
+
+    case "load-demo-data": {
+      const today = action.today || todayDateKey();
+      const weekdays = previousWeekdays(3, today); // [mostRecent, middle, oldest]
+      const days = {
+        ...state.days,
+        [state.activeDate]: snapshotDay(state),
+      };
+
+      weekdays.forEach((dateKey, index) => {
+        days[dateKey] = buildSampleDay(dateKey, DEMO_SCENARIOS[index]);
+      });
+
+      const activeDay = days[state.activeDate] || createDayData();
+      return {
+        ...state,
+        days,
+        ...activeDay,
       };
     }
 
@@ -206,6 +269,7 @@ export function reducer(state, action) {
         blocks: nextBlocks,
         disruptions: nextDisruptions,
         notices,
+        sample: Boolean(state.sample),
       };
 
       return {
@@ -252,6 +316,7 @@ export function reducer(state, action) {
         blocks: nextBlocks,
         disruptions: nextDisruptions,
         notices: state.notices,
+        sample: Boolean(state.sample),
       };
       return {
         ...state,

@@ -3,12 +3,12 @@ import ActionButton from "@/components/ActionButton";
 import EmptyState from "@/components/EmptyState";
 import HistoryEntry from "@/components/HistoryEntry";
 import Panel from "@/components/Panel";
-import { formatDateLabel } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
+import { allHistory } from "@/store/selectors";
 
 export default function HistoryPage() {
   const { state } = useStore();
-  const records = [...state.disruptions].sort((a, b) => b.timestamp - a.timestamp);
+  const records = allHistory(state);
 
   return (
     <div className="space-y-6">
@@ -16,7 +16,7 @@ export default function HistoryPage() {
         <div>
           <h2 className="cr-page-title">History</h2>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-            {formatDateLabel(state.activeDate)} · Every reported disruption, what it touched, and the exact before-to-after change. Newest first.
+            Every reported disruption across all dates, newest first, with its exact before-to-after change.
           </p>
         </div>
         <span className="rounded-full border border-border bg-card px-3 py-1 font-mono text-[12px] tabular-nums text-muted-foreground">
@@ -27,7 +27,7 @@ export default function HistoryPage() {
       {records.length ? (
         <ul className="cr-stagger space-y-4">
           {records.map((record) => (
-            <HistoryEntry key={record.id} record={record} />
+            <HistoryEntry key={`${record.date}-${record.id}`} record={record} />
           ))}
         </ul>
       ) : (
@@ -35,7 +35,7 @@ export default function HistoryPage() {
           <EmptyState
             icon={HistoryIcon}
             title="No disruptions recorded"
-            description="Once you apply or record a disruption, the full audit trail lands here."
+            description="Once you apply or record a disruption, or load demo data, the full audit trail lands here."
             action={
               <ActionButton to="/disrupt" variant="secondary">
                 Open Disruption Center

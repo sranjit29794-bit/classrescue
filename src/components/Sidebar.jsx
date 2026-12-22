@@ -43,8 +43,8 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
         )}
       >
         <Link to="/" className="flex items-center gap-3 px-4 py-5" onClick={onClose}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary">
-            <Zap className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1">
+            <img src="/logo.jpg" alt="ClassRescue" className="h-full w-full object-contain" />
           </span>
           <span className={cn("min-w-0", collapsed && "lg:hidden")}>
             <span className="block truncate text-[16px] font-semibold tracking-tight text-white">ClassRescue</span>

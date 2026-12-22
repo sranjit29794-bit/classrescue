@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AlertCircle, CheckCircle2, Search, ShieldAlert, Sparkles } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
 import EmptyState from "@/components/EmptyState";
@@ -24,10 +24,21 @@ const TYPE_LABEL = { teacher: "Teacher", room: "Room", lab: "Lab" };
 export default function Disrupt() {
   const { state, dispatch } = useStore();
   const navigate = useNavigate();
-  const [text, setText] = useState("");
+  const search = useSearch({ strict: false });
+  const initialQuery = typeof search?.q === "string" ? search.q : "";
+  const [text, setText] = useState(initialQuery);
   const [parsed, setParsed] = useState(null);
   const [impact, setImpact] = useState(null);
   const [recorded, setRecorded] = useState(false);
+
+  useEffect(() => {
+    if (typeof search?.q === "string" && search.q) {
+      setText(search.q);
+      setParsed(null);
+      setImpact(null);
+      setRecorded(false);
+    }
+  }, [search?.q]);
 
   function analyze(value) {
     const result = parseDisruption(value);

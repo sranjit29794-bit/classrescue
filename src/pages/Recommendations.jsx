@@ -40,10 +40,10 @@ export default function Recommendations() {
               active block are saved.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <ActionButton to="/timetable" icon={ArrowRight}>
+              <ActionButton to="/timetable" icon={ArrowRight} onClick={() => dispatch({ type: "clear-apply-result" })}>
                 View timetable
               </ActionButton>
-              <ActionButton to="/notifications" variant="secondary">
+              <ActionButton to="/notifications" variant="secondary" onClick={() => dispatch({ type: "clear-apply-result" })}>
                 Open notices
               </ActionButton>
               <ActionButton to="/disrupt" variant="ghost" onClick={() => dispatch({ type: "clear-apply-result" })}>

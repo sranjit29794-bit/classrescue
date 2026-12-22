@@ -29,7 +29,14 @@ export default function TimetableGrid({ groups, mode = "current", onEntryClick, 
                   current && original && current.id === original.id && current.teacher === original.teacher && current.room === original.room;
 
                 if (mode === "original") {
-                  return <EntryChip key={slot} entry={original} compact={compact} />;
+                  return (
+                    <EntryChip
+                      key={slot}
+                      entry={original}
+                      compact={compact}
+                      onClick={onEntryClick && original ? () => onEntryClick(original) : undefined}
+                    />
+                  );
                 }
 
                 if (mode === "compare") {
