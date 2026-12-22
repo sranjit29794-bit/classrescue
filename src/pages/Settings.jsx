@@ -3,7 +3,7 @@ import { AlertTriangle, RotateCcw } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
 import Panel, { PanelHeader } from "@/components/Panel";
 import { CLASSROOM_NAMES, LAB_NAMES, ROOMS, SLOTS, TEACHERS } from "@/lib/data";
-import { formatRange } from "@/lib/format";
+import { formatDateLabel, formatRange } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 
 function freeText(free) {
@@ -20,7 +20,8 @@ export default function Settings() {
       <div className="cr-enter">
         <h2 className="cr-page-title">Settings</h2>
         <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-          The reference data the repair engine works from. Read only: free periods are the only times a resource can receive a new assignment.
+          {formatDateLabel(state.activeDate)} · The reference data the repair engine works from. Free periods are the only times a resource can receive
+          a new assignment.
         </p>
       </div>
 
@@ -68,7 +69,7 @@ export default function Settings() {
       <Panel className="border-[#FECDCA]">
         <PanelHeader
           title="Reset demo data"
-          subtitle="Restores the seed timetable and clears history, blocks and notices."
+          subtitle="Restores the seed timetable and clears all dates, history, blocks and notices."
           action={
             <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[12px] tabular-nums text-muted-foreground">
               {state.disruptions.length} records · {state.blocks.length} blocks
@@ -81,7 +82,8 @@ export default function Settings() {
               <div className="flex gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B42318]" />
                 <p className="text-[14px] leading-5 text-heading">
-                  This cannot be undone. The timetable returns to E1-E4 as published, and every block, notice and history record is deleted.
+                  This cannot be undone. Every saved date is cleared, the timetable returns to E1-E4 as published, and all blocks, notices and history
+                  records are deleted.
                 </p>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">

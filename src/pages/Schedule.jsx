@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, FilterX, MousePointerClick } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, FilterX, MousePointerClick, UserX } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
 import ClassHistoryDialog from "@/components/ClassHistoryDialog";
 import DiffValue from "@/components/DiffValue";
@@ -8,10 +9,13 @@ import Modal from "@/components/Modal";
 import Panel, { PanelHeader } from "@/components/Panel";
 import Segmented from "@/components/Segmented";
 import StatusBadge from "@/components/StatusBadge";
-import { DAY_END, DAY_START, ROOM_NAMES, SLOTS, TEACHER_NAMES } from "@/lib/data";
-import { formatRange, hourLabel } from "@/lib/format";
+import { DAY_END, DAY_START, ROOM_NAMES, SLOTS, TEACHER_NAMES, teacherByName } from "@/lib/data";
+import { formatDateLabel, formatMonthYear, formatRange, hourLabel, parseDateKey, toDateKey, todayDateKey } from "@/lib/format";
+import { parseDisruption } from "@/lib/parser";
+import { analyzeImpact } from "@/lib/scheduler";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/ClassRescueContext";
+import { isDayChanged, makeId } from "@/store/reducer";
 import { classHistory } from "@/store/selectors";
 
 const VIEWS = [
@@ -21,6 +25,22 @@ const VIEWS = [
 
 const HOURS = [DAY_START, ...SLOTS.map((s) => s + 1)];
 const TOTAL_HOURS = DAY_END - DAY_START;
+const CALENDAR_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FROM_HOURS = [10, 11, 12];
+const TO_HOURS = [11, 12, 13];
+
+function buildMonthCells(year, monthIndex) {
+  const firstDay = new Date(year, monthIndex, 1);
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+  const cells = [];
+  for (let i = 0; i < startOffset; i += 1) cells.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    cells.push(toDateKey(new Date(year, monthIndex, day)));
+  }
+  while (cells.length % 7 !== 0) cells.push(null);
+  return cells;
+}
 
 // Groups overlapping entries into connected clusters and assigns side-by-side lanes.
 function layoutTimeline(entries) {
@@ -68,7 +88,7 @@ function layoutTimeline(entries) {
   return { positioned, maxLanes };
 }
 
-function FilterSelect({ id, label, value, options, onChange }) {
+function FilterSelect({ id, label, value, options, onChange, includeAll = true }) {
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5">
       <span className="cr-label">{label}</span>
@@ -78,7 +98,7 @@ function FilterSelect({ id, label, value, options, onChange }) {
         onChange={(e) => onChange(e.target.value)}
         className="h-10 rounded-lg border border-border bg-card px-3 text-[14px] text-heading outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
       >
-        <option value="all">All</option>
+        {includeAll ? <option value="all">All</option> : null}
         {options.map((opt) => (
           <option key={opt} value={opt}>
             {opt}
@@ -97,12 +117,40 @@ const CARD_TONE = {
 };
 
 export default function Schedule() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const navigate = useNavigate();
+
   const [view, setView] = useState("current");
   const [sectionFilter, setSectionFilter] = useState("all");
   const [teacherFilter, setTeacherFilter] = useState("all");
   const [roomFilter, setRoomFilter] = useState("all");
   const [selectedEntryId, setSelectedEntryId] = useState(null);
+
+  const today = todayDateKey();
+  const activeParsedDate = parseDateKey(state.activeDate) || new Date();
+  const [calendarMonth, setCalendarMonth] = useState({
+    year: activeParsedDate.getFullYear(),
+    month: activeParsedDate.getMonth(),
+  });
+
+  useEffect(() => {
+    const parsed = parseDateKey(state.activeDate);
+    if (!parsed) return;
+    setCalendarMonth({ year: parsed.getFullYear(), month: parsed.getMonth() });
+  }, [state.activeDate]);
+
+  // Faculty updates state
+  const [faculty, setFaculty] = useState(TEACHER_NAMES[0]);
+  const [fromHour, setFromHour] = useState(11);
+  const [toHour, setToHour] = useState(13);
+  const [facultyFeedback, setFacultyFeedback] = useState(null);
+
+  useEffect(() => {
+    setFacultyFeedback(null);
+  }, [state.activeDate, faculty, fromHour, toHour]);
+
+  const monthCells = useMemo(() => buildMonthCells(calendarMonth.year, calendarMonth.month), [calendarMonth.year, calendarMonth.month]);
+  const activeDateChanged = isDayChanged(state);
 
   const sourceEntries = useMemo(() => {
     if (view === "original") {
@@ -145,18 +193,289 @@ export default function Schedule() {
     ? classHistory(state, selectedEntry.class).filter((r) => !r.entryId || r.entryId === selectedEntry.id)
     : [];
 
+  const facultyProfile = teacherByName(faculty);
+  const facultyClasses = useMemo(
+    () => [...state.timetable].filter((e) => e.teacher === faculty).sort((a, b) => a.start - b.start),
+    [state.timetable, faculty]
+  );
+
+  function shiftMonth(delta) {
+    setCalendarMonth((prev) => {
+      const next = new Date(prev.year, prev.month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
+    });
+  }
+
+  function selectDate(dateKey) {
+    dispatch({ type: "set-date", date: dateKey });
+    setSelectedEntryId(null);
+  }
+
+  function handleFromChange(nextFrom) {
+    const val = Number(nextFrom);
+    setFromHour(val);
+    if (toHour <= val) setToHour(val + 1);
+  }
+
+  function handleMarkUnavailable(event) {
+    event.preventDefault();
+    if (toHour <= fromHour) {
+      setFacultyFeedback({ type: "error", text: "End time must be after start time." });
+      return;
+    }
+    const sentence = `${faculty} is unavailable from ${hourLabel(fromHour)} to ${hourLabel(toHour)}.`;
+    const parsed = parseDisruption(sentence);
+    if (parsed.clarification) {
+      setFacultyFeedback({ type: "error", text: parsed.clarification });
+      return;
+    }
+    const impact = analyzeImpact({ timetable: state.timetable, blocks: state.blocks, disruption: parsed });
+    if (impact.changes.length > 0) {
+      dispatch({
+        type: "set-proposal",
+        proposal: {
+          id: makeId("proposal"),
+          disruptionId: makeId("disruption"),
+          disruption: parsed,
+          block: impact.block,
+          changes: impact.changes,
+          proposedTimetable: impact.proposedTimetable,
+          createdAt: Date.now(),
+        },
+      });
+      navigate({ to: "/recommendations" });
+      return;
+    }
+
+    dispatch({ type: "record-no-impact", disruption: parsed, at: Date.now() });
+    setFacultyFeedback({
+      type: "success",
+      text: `No class uses ${faculty} during ${formatRange(fromHour, toHour)} on ${formatDateLabel(state.activeDate)}. Block recorded.`,
+    });
+  }
+
   return (
     <div className="space-y-6">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="cr-page-title">Schedule</h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="cr-page-title">Schedule</h2>
+            <span
+              className={cn(
+                "rounded-full border px-2.5 py-0.5 text-[12px] font-medium",
+                activeDateChanged
+                  ? "border-[#C7D7FE] bg-[#EFF4FF] text-[#1D4ED8]"
+                  : "border-border bg-[#F2F4F7] text-foreground"
+              )}
+            >
+              {activeDateChanged ? "Modified schedule" : "Default timetable"}
+            </span>
+          </div>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-            One-day timeline from 10 AM to 1 PM. Overlapping sessions sit side by side; click any card for details.
+            {formatDateLabel(state.activeDate)} · Select any date, view faculty load, or inspect the 10 AM–1 PM timeline.
           </p>
         </div>
         <Segmented options={VIEWS} value={view} onChange={setView} label="View" />
       </div>
 
+      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+        {/* Month Calendar */}
+        <Panel>
+          <PanelHeader
+            title={formatMonthYear(calendarMonth.year, calendarMonth.month)}
+            subtitle="Dates with changes show a dot"
+            action={
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Previous month"
+                  onClick={() => shiftMonth(-1)}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-surface-subtle"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectDate(today)}
+                  className="h-8 rounded-lg border border-border bg-card px-2.5 text-[12px] font-medium text-heading transition-colors hover:bg-surface-subtle"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next month"
+                  onClick={() => shiftMonth(1)}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-surface-subtle"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            }
+          />
+          <div className="p-4">
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {CALENDAR_WEEKDAYS.map((day) => (
+                <div key={day} className="py-1 text-[12px] font-medium text-muted-foreground">
+                  {day}
+                </div>
+              ))}
+              {monthCells.map((dateKey, idx) => {
+                if (!dateKey) return <div key={`empty-${idx}`} className="h-10" />;
+                const isSelected = dateKey === state.activeDate;
+                const isToday = dateKey === today;
+                const changed = isSelected ? activeDateChanged : isDayChanged(state.days[dateKey]);
+                const dayNum = Number(dateKey.slice(8, 10));
+
+                return (
+                  <button
+                    key={dateKey}
+                    type="button"
+                    onClick={() => selectDate(dateKey)}
+                    aria-label={formatDateLabel(dateKey)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "relative flex h-10 flex-col items-center justify-center rounded-lg text-[13px] font-medium tabular-nums transition-colors duration-150",
+                      isSelected
+                        ? "bg-primary text-primary-foreground"
+                        : isToday
+                          ? "border border-primary/50 bg-[#EFF4FF]/60 text-heading hover:bg-[#EFF4FF]"
+                          : "text-heading hover:bg-surface-subtle"
+                    )}
+                  >
+                    <span>{dayNum}</span>
+                    {changed ? (
+                      <span
+                        aria-hidden="true"
+                        className={cn("mt-0.5 h-1.5 w-1.5 rounded-full", isSelected ? "bg-white" : "bg-primary")}
+                      />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Panel>
+
+        {/* Faculty Updates */}
+        <Panel className="flex flex-col">
+          <PanelHeader
+            title="Faculty updates"
+            subtitle={`Classes and free periods on ${formatDateLabel(state.activeDate)}`}
+          />
+          <div className="flex-1 space-y-5 p-5 sm:p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FilterSelect
+                id="faculty-view-select"
+                label="Faculty view"
+                value={faculty}
+                options={TEACHER_NAMES}
+                onChange={setFaculty}
+                includeAll={false}
+              />
+              <div className="rounded-lg border border-border bg-surface-subtle px-4 py-2.5">
+                <p className="cr-label">Free periods</p>
+                <p className="mt-1 font-mono text-[13px] tabular-nums text-heading">
+                  {facultyProfile?.free.length
+                    ? facultyProfile.free.map(([s, e]) => formatRange(s, e)).join(", ")
+                    : "None — existing classes only"}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <p className="cr-label mb-2">Assigned classes ({facultyClasses.length})</p>
+              {facultyClasses.length ? (
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {facultyClasses.map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px] font-semibold text-heading">
+                          {entry.class} · {entry.subject}
+                        </p>
+                        <p className="font-mono text-[12px] tabular-nums text-muted-foreground">
+                          {formatRange(entry.start, entry.end)} · {entry.room}
+                        </p>
+                      </div>
+                      <StatusBadge status={entry.status || "original"} compact />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-lg border border-dashed border-border bg-surface-subtle px-4 py-3 text-[14px] text-muted-foreground">
+                  No classes assigned to {faculty} on this date.
+                </p>
+              )}
+            </div>
+
+            <form onSubmit={handleMarkUnavailable} className="border-t border-border pt-4">
+              <p className="text-[14px] font-semibold text-heading">Mark me unavailable</p>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
+                Sends {faculty}&apos;s unavailability through impact analysis and Recommendations for coordinator approval.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label htmlFor="mark-from" className="flex flex-col gap-1.5">
+                  <span className="cr-label">From</span>
+                  <select
+                    id="mark-from"
+                    value={fromHour}
+                    onChange={(e) => handleFromChange(e.target.value)}
+                    className="h-10 rounded-lg border border-border bg-card px-3 text-[14px] text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    {FROM_HOURS.map((h) => (
+                      <option key={h} value={h}>
+                        {hourLabel(h)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label htmlFor="mark-to" className="flex flex-col gap-1.5">
+                  <span className="cr-label">To</span>
+                  <select
+                    id="mark-to"
+                    value={toHour}
+                    onChange={(e) => setToHour(Number(e.target.value))}
+                    className="h-10 rounded-lg border border-border bg-card px-3 text-[14px] text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    {TO_HOURS.filter((h) => h > fromHour).map((h) => (
+                      <option key={h} value={h}>
+                        {hourLabel(h)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <ActionButton type="submit" icon={UserX}>
+                  Mark me unavailable
+                </ActionButton>
+              </div>
+
+              {facultyFeedback ? (
+                <div
+                  className={cn(
+                    "mt-3 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-[13px]",
+                    facultyFeedback.type === "error"
+                      ? "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]"
+                      : "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]"
+                  )}
+                >
+                  {facultyFeedback.type === "error" ? (
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{facultyFeedback.text}</span>
+                </div>
+              ) : null}
+            </form>
+          </div>
+        </Panel>
+      </div>
+
+      {/* Filters */}
       <Panel className="p-4 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
           <FilterSelect id="filter-section" label="Section" value={sectionFilter} options={sections} onChange={setSectionFilter} />
@@ -192,10 +511,11 @@ export default function Schedule() {
         <StatusBadge status="unresolved" />
       </div>
 
+      {/* Timeline */}
       <Panel>
         <PanelHeader
-          title={view === "original" ? "Original day timeline" : "Current day timeline"}
-          subtitle="10:00 AM – 1:00 PM · Hourly slots"
+          title={view === "original" ? `Original timeline · ${formatDateLabel(state.activeDate)}` : `Day timeline · ${formatDateLabel(state.activeDate)}`}
+          subtitle={activeDateChanged ? "10:00 AM – 1:00 PM · Hourly slots" : "Default timetable · 10:00 AM – 1:00 PM"}
           action={
             <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[12px] tabular-nums text-muted-foreground">
               {filteredEntries.length} session{filteredEntries.length === 1 ? "" : "s"}
@@ -318,7 +638,7 @@ export default function Schedule() {
         open={Boolean(selectedEntry)}
         onClose={() => setSelectedEntryId(null)}
         title={selectedEntry ? `${selectedEntry.class} · ${selectedEntry.subject}` : ""}
-        subtitle="Original vs current assignment and recorded change history."
+        subtitle={`Original vs current assignment on ${formatDateLabel(state.activeDate)}.`}
       >
         {selectedEntry ? (
           <div className="space-y-4">

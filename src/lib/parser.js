@@ -16,7 +16,7 @@ const NEGATED_RE =
   /(not absent|isn'?t absent|not on leave|isn'?t on leave|not unavailable|is available|will be available|is working|is fine|no disruption|no issue|no problem|nothing happened|all good)/;
 const OTHER_DAY_RE = /\b(tomorrow|yesterday|tonight|next week|next month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/;
 const UNAVAILABLE_RE =
-  /\b(leave|absent|unavailable|not available|won'?t be available|wont be available|not be available|isn'?t available|down|not working|broken|occupied|booked|out of order|out of service|no power|unusable)\b/;
+  /\b(leave|absent|unavailable|not available|won'?t be available|wont be available|not be available|isn'?t available|won'?t be coming|wont be coming|not coming|sick|ill|down|not working|broken|occupied|booked|out of order|out of service|no power|unusable)\b/;
 const WHOLE_DAY_RE = /\b(entire day|whole day|full day|all day|whole of today|today)\b/;
 const TIME_RE = /\b(1[0-3]|1)\b(?:\s*[:.]\s*00)?\s*(a\.?m\.?|p\.?m\.?)?/;
 
@@ -137,7 +137,8 @@ function resourceOptions(interval) {
 }
 
 function reasonLabel(text) {
-  if (/\b(leave|absent)\b/.test(text)) return "on leave";
+  if (/\b(sick|ill)\b/.test(text)) return "sick / unavailable";
+  if (/\b(leave|absent|won'?t be coming|wont be coming|not coming)\b/.test(text)) return "on leave";
   if (/\b(down|broken|not working|out of order|out of service|no power|unusable)\b/.test(text)) return "not working";
   if (/\b(occupied|booked)\b/.test(text)) return "occupied";
   return "unavailable";
@@ -196,13 +197,21 @@ export function parseDisruption(input) {
     return clarify("This planner only covers today. Which interval today?", timeOptions(resource.name));
   }
 
-  const interval = parseInterval(stripResources(text));
-  if (!interval) return clarify(`When is ${resource.name} unavailable today?`, timeOptions(resource.name));
+  const parsedInterval = parseInterval(stripResources(text));
+  const hasUnavailableCue = UNAVAILABLE_RE.test(text);
+
+  if (!parsedInterval && !hasUnavailableCue) {
+    return clarify(`When is ${resource.name} unavailable today?`, timeOptions(resource.name));
+  }
+
+  const assumedWholeDay = !parsedInterval && hasUnavailableCue;
+  const interval = parsedInterval || { start: DAY_START, end: DAY_END };
+
   if (!isValidInterval(interval)) {
     return clarify("Class hours run 10 AM to 1 PM. Which interval should I use?", timeOptions(resource.name));
   }
 
-  if (!UNAVAILABLE_RE.test(text)) {
+  if (!hasUnavailableCue) {
     return clarify(`What is happening to ${resource.name}?`, [
       `${resource.name} is unavailable ${intervalPhrase(interval)}.`,
       `${resource.name} is on leave ${intervalPhrase(interval)}.`,
@@ -216,5 +225,7 @@ export function parseDisruption(input) {
     end: interval.end,
     reason: reasonLabel(text),
     message: raw,
+    assumedWholeDay,
+    assumedNote: assumedWholeDay ? "No time was given, so the whole day (10 AM–1 PM) was assumed." : "",
   };
 }

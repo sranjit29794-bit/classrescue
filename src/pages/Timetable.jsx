@@ -7,6 +7,7 @@ import StatusBadge from "@/components/StatusBadge";
 import TimetableGrid from "@/components/TimetableGrid";
 import TimetableTable from "@/components/TimetableTable";
 import ClassHistoryDialog from "@/components/ClassHistoryDialog";
+import { formatDateLabel } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 import { buildGroups, classHistory } from "@/store/selectors";
 
@@ -38,7 +39,7 @@ export default function Timetable() {
         <div>
           <h2 className="cr-page-title">Live timetable</h2>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-            The working schedule, the untouched original, and every field that changed.
+            {formatDateLabel(state.activeDate)} · The working schedule, the untouched original, and every field that changed.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

@@ -3,6 +3,7 @@ import ActionButton from "@/components/ActionButton";
 import EmptyState from "@/components/EmptyState";
 import HistoryEntry from "@/components/HistoryEntry";
 import Panel from "@/components/Panel";
+import { formatDateLabel } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 
 export default function HistoryPage() {
@@ -15,7 +16,7 @@ export default function HistoryPage() {
         <div>
           <h2 className="cr-page-title">History</h2>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-            Every reported disruption, what it touched, and the exact before-to-after change. Newest first.
+            {formatDateLabel(state.activeDate)} · Every reported disruption, what it touched, and the exact before-to-after change. Newest first.
           </p>
         </div>
         <span className="rounded-full border border-border bg-card px-3 py-1 font-mono text-[12px] tabular-nums text-muted-foreground">

@@ -4,6 +4,7 @@ import ActionButton from "@/components/ActionButton";
 import EmptyState from "@/components/EmptyState";
 import NoticeCard from "@/components/NoticeCard";
 import Panel from "@/components/Panel";
+import { formatDateLabel } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 
 export default function Notifications() {
@@ -34,7 +35,8 @@ export default function Notifications() {
       <div className="cr-enter">
         <h2 className="cr-page-title">Notifications</h2>
         <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-          Student notices are generated the moment you apply a repair. Older notices for the same section are marked superseded.
+          {formatDateLabel(state.activeDate)} · Student notices are generated the moment you apply a repair. Older notices for the same section are
+          marked superseded.
         </p>
       </div>
 

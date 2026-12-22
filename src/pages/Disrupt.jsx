@@ -6,7 +6,7 @@ import EmptyState from "@/components/EmptyState";
 import Panel from "@/components/Panel";
 import { EXAMPLE_SENTENCES, parseDisruption } from "@/lib/parser";
 import { analyzeImpact } from "@/lib/scheduler";
-import { formatRange } from "@/lib/format";
+import { formatDateLabel, formatRange } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 import { makeId } from "@/store/reducer";
 
@@ -87,7 +87,8 @@ export default function Disrupt() {
       <div className="cr-enter">
         <h2 className="cr-page-title">Report a disruption</h2>
         <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-          Say what changed. The parser reads the resource, the interval and the reason, then checks every class that overlaps.
+          {formatDateLabel(state.activeDate)} · Say what changed. The parser reads the resource, the interval and the reason, then checks every class
+          that overlaps.
         </p>
       </div>
 
@@ -173,6 +174,11 @@ export default function Disrupt() {
               <DetailRow label="Window" value={formatRange(parsed.start, parsed.end)} mono />
               <DetailRow label="Reason" value={parsed.reason} />
             </div>
+            {parsed.assumedWholeDay && parsed.assumedNote ? (
+              <p className="mt-4 rounded-lg border border-[#C7D7FE] bg-[#EFF4FF] px-3 py-2 text-[13px] leading-5 text-heading">
+                {parsed.assumedNote}
+              </p>
+            ) : null}
           </Panel>
 
           <Panel className="flex flex-col">

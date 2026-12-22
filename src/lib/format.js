@@ -21,6 +21,48 @@ export function formatRange(start, end) {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const FULL_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+export function toDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function todayDateKey() {
+  return toDateKey(new Date());
+}
+
+export function parseDateKey(dateKey) {
+  const [y, m, d] = String(dateKey || "").split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+
+export function formatDateLabel(dateKey) {
+  const d = parseDateKey(dateKey);
+  if (!d || Number.isNaN(d.getTime())) return String(dateKey || "");
+  return `${WEEKDAYS[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+export function formatMonthYear(year, monthIndex) {
+  return `${FULL_MONTHS[monthIndex]} ${year}`;
+}
 
 export function formatTimestamp(ts) {
   if (!ts) return "";

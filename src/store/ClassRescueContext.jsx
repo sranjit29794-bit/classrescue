@@ -12,7 +12,7 @@ export function StoreProvider({ children }) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.timetable) && parsed.timetable.length) {
+        if (parsed && ((parsed.days && typeof parsed.days === "object") || (Array.isArray(parsed.timetable) && parsed.timetable.length))) {
           dispatch({ type: "hydrate", state: parsed });
         }
       }

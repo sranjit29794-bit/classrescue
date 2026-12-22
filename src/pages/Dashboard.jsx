@@ -4,6 +4,7 @@ import Panel, { PanelHeader } from "@/components/Panel";
 import StatCard from "@/components/StatCard";
 import TimetableGrid from "@/components/TimetableGrid";
 import ActivityFeed from "@/components/ActivityFeed";
+import { formatDateLabel } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 import { buildGroups, dashboardStats, recentActivity, timetableStatus } from "@/store/selectors";
 
@@ -46,7 +47,7 @@ export default function Dashboard() {
         <div>
           <h2 className="cr-page-title">Operations overview</h2>
           <p className="mt-1 text-[14px] leading-5 text-muted-foreground">
-            10 AM to 1 PM across SY-A and SY-B. Live metrics computed from the current schedule.
+            {formatDateLabel(state.activeDate)} · 10 AM to 1 PM across SY-A and SY-B. Live metrics computed from the active schedule.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +95,7 @@ export default function Dashboard() {
 
       <Panel>
         <PanelHeader
-          title="Today's timetable"
+          title={`Timetable for ${formatDateLabel(state.activeDate)}`}
           subtitle="Current schedule grouped by section"
           action={
             <ActionButton to="/timetable" size="sm" variant="ghost">

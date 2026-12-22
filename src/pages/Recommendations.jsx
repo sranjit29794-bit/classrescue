@@ -4,7 +4,7 @@ import ActionButton from "@/components/ActionButton";
 import EmptyState from "@/components/EmptyState";
 import Panel from "@/components/Panel";
 import ProposalCard from "@/components/ProposalCard";
-import { formatRange } from "@/lib/format";
+import { formatDateLabel, formatRange } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 
 const RESULT_STYLE = {
@@ -62,7 +62,8 @@ export default function Recommendations() {
         <div className="cr-enter">
           <h2 className="cr-page-title">Recommendations</h2>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-            Proposed repairs appear here before anything is applied. Each card proves the replacement against every constraint.
+            {formatDateLabel(state.activeDate)} · Proposed repairs appear here before anything is applied. Each card proves the replacement against
+            every constraint.
           </p>
         </div>
         <Panel>
@@ -101,8 +102,14 @@ export default function Recommendations() {
         <div>
           <h2 className="cr-page-title">Recommendations</h2>
           <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
-            “{proposal.disruption.message}” — {proposal.disruption.resource} unavailable {formatRange(proposal.disruption.start, proposal.disruption.end)}.
+            {formatDateLabel(state.activeDate)} · “{proposal.disruption.message}” — {proposal.disruption.resource} unavailable{" "}
+            {formatRange(proposal.disruption.start, proposal.disruption.end)}.
           </p>
+          {proposal.disruption.assumedWholeDay && proposal.disruption.assumedNote ? (
+            <p className="mt-2 inline-block rounded-lg border border-[#C7D7FE] bg-[#EFF4FF] px-3 py-1.5 text-[13px] text-heading">
+              {proposal.disruption.assumedNote}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-[#ABEFC6] bg-[#ECFDF3] px-3 py-1 font-mono text-[12px] font-medium text-[#067647]">
