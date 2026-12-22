@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Menu, Zap } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
@@ -20,6 +21,10 @@ export default function TopBar({ onMenu }) {
   const { state } = useStore();
   const status = timetableStatus(state);
   const title = TITLES[location.pathname] || "ClassRescue";
+
+  useEffect(() => {
+    document.title = title === "ClassRescue" ? "ClassRescue" : `${title} · ClassRescue`;
+  }, [title]);
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
