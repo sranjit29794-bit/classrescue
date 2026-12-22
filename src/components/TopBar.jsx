@@ -28,19 +28,19 @@ export default function TopBar({ onMenu }) {
   }, [title]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#162033] bg-[#0B1120]">
+    <header className="sticky top-0 z-30 border-b border-border bg-card">
       <div className="mx-auto flex w-full max-w-[1280px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onMenu}
           aria-label="Open navigation"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E293B] bg-[#111827] text-[#94A3B8] transition-colors duration-150 hover:bg-[#162033] hover:text-[#F8FAFC] lg:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors duration-150 hover:bg-surface-subtle hover:text-heading lg:hidden"
         >
           <Menu className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <p className="cr-label hidden sm:block">ClassRescue</p>
-          <h1 className="truncate text-[15px] font-semibold tracking-tight text-[#F8FAFC] sm:text-base">{title}</h1>
+          <p className="hidden text-[12px] font-medium text-muted-foreground sm:block">ClassRescue</p>
+          <h1 className="truncate text-[16px] font-semibold tracking-tight text-heading">{title}</h1>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <StatusPill status={status} />

@@ -33,15 +33,15 @@ export default function Timetable() {
   const records = selectedClass ? classHistory(state, selectedClass) : [];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">Live timetable</h2>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
+          <h2 className="cr-page-title">Live timetable</h2>
+          <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
             The working schedule, the untouched original, and every field that changed.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <Segmented options={VIEWS} value={view} onChange={setView} label="View" />
           <Segmented options={GROUPS} value={groupBy} onChange={setGroupBy} label="Rows" />
         </div>
@@ -52,8 +52,8 @@ export default function Timetable() {
         <StatusBadge status="modified" />
         <StatusBadge status="resolved" />
         <StatusBadge status="unresolved" />
-        <span className="ml-1 inline-flex items-center gap-1.5 text-[11px] text-[#94A3B8]">
-          <MousePointerClick className="h-3.5 w-3.5" /> Click any class for its change history
+        <span className="ml-1 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <MousePointerClick className="h-4 w-4" /> Click any class for its change history
         </span>
       </div>
 
@@ -62,7 +62,7 @@ export default function Timetable() {
           title={view === "original" ? "Original timetable" : view === "compare" ? "Current vs original" : "Current timetable"}
           subtitle={
             view === "compare"
-              ? "Struck values are the original schedule, cyan values are what is running now."
+              ? "Struck values are the original schedule, blue values are what is running now."
               : "Half-open slots: 10-11, 11-12 and 12-1. Classes ending at 11 are not affected by an 11 onward disruption."
           }
         />

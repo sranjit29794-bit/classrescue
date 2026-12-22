@@ -2,11 +2,11 @@ import { AlertTriangle, CheckCircle2, Circle, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MAP = {
-  original: { label: "Original", icon: Circle, className: "border-[#334155] bg-[#1E293B]/70 text-[#CBD5E1]" },
-  modified: { label: "Modified", icon: Pencil, className: "border-[#0E7490]/60 bg-[#083344]/60 text-[#67E8F9]" },
-  resolved: { label: "Resolved", icon: CheckCircle2, className: "border-[#047857]/60 bg-[#062C22]/70 text-[#6EE7B7]" },
-  unresolved: { label: "Unresolved", icon: AlertTriangle, className: "border-[#BE123C]/60 bg-[#3B0A18]/60 text-[#FDA4AF]" },
-  warning: { label: "Needs Attention", icon: AlertTriangle, className: "border-[#B45309]/60 bg-[#451A03]/50 text-[#FCD34D]" },
+  original: { label: "Original", icon: Circle, className: "border-[#E4E7EC] bg-[#F2F4F7] text-[#344054]" },
+  modified: { label: "Modified", icon: Pencil, className: "border-[#C7D7FE] bg-[#EFF4FF] text-[#1D4ED8]" },
+  resolved: { label: "Resolved", icon: CheckCircle2, className: "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]" },
+  unresolved: { label: "Unresolved", icon: AlertTriangle, className: "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]" },
+  warning: { label: "Needs Attention", icon: AlertTriangle, className: "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]" },
 };
 
 export default function StatusBadge({ status = "original", className, compact = false }) {
@@ -16,20 +16,20 @@ export default function StatusBadge({ status = "original", className, compact = 
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border font-medium",
-        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[10px] uppercase tracking-[0.1em]",
+        compact ? "px-2 py-0.5 text-[12px]" : "px-2.5 py-0.5 text-[12px]",
         meta.className,
         className
       )}
     >
-      <Icon className={compact ? "h-2.5 w-2.5" : "h-3 w-3"} />
+      <Icon className="h-3.5 w-3.5 shrink-0" />
       {meta.label}
     </span>
   );
 }
 
 export const HISTORY_STATUS_CLASS = {
-  Resolved: "border-[#047857]/60 bg-[#062C22]/70 text-[#6EE7B7]",
-  "Partially Resolved": "border-[#B45309]/60 bg-[#451A03]/50 text-[#FCD34D]",
-  Unresolved: "border-[#BE123C]/60 bg-[#3B0A18]/60 text-[#FDA4AF]",
-  "No Impact": "border-[#334155] bg-[#1E293B]/70 text-[#CBD5E1]",
+  Resolved: "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]",
+  "Partially Resolved": "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]",
+  Unresolved: "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]",
+  "No Impact": "border-[#E4E7EC] bg-[#F2F4F7] text-[#344054]",
 };

@@ -4,43 +4,40 @@
 
 @layer base {
   :root {
-    --background: 222 47% 7%;
-    --foreground: 214 32% 91%;
-    --card: 222 39% 11%;
-    --card-foreground: 214 32% 91%;
-    --popover: 222 39% 11%;
-    --popover-foreground: 214 32% 91%;
-    --primary: 217 91% 60%;
+    --background: 220 23% 97.5%; /* #F7F8FA */
+    --foreground: 217 24% 27%; /* #344054 */
+    --heading: 221 43% 11%; /* #101828 */
+    --surface-subtle: 220 20% 97%; /* #F5F6F8 */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 217 24% 27%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 217 24% 27%;
+    --primary: 223 71% 49%; /* #2457D6 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 219 36% 15%;
-    --secondary-foreground: 214 32% 91%;
-    --muted: 219 36% 15%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 219 36% 16%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 347 77% 50%;
+    --secondary: 220 17% 95%;
+    --secondary-foreground: 217 24% 27%;
+    --muted: 220 17% 95%;
+    --muted-foreground: 220 9% 46%; /* #667085 */
+    --accent: 221 100% 97%;
+    --accent-foreground: 221 43% 11%;
+    --destructive: 4 74% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 217 91% 60%;
-    --chart-1: 217 91% 60%;
-    --chart-2: 188 86% 53%;
-    --chart-3: 160 67% 52%;
-    --chart-4: 38 92% 60%;
-    --chart-5: 347 77% 60%;
-    --radius: 0.625rem;
+    --border: 220 17% 91%; /* #E4E7EC */
+    --input: 220 17% 91%;
+    --ring: 223 71% 49%;
+    --radius: 0.5rem; /* 8px */
     --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sidebar-background: 222 48% 5%;
-    --sidebar-foreground: 213 27% 84%;
-    --sidebar-primary: 217 91% 60%;
+    --sidebar-background: 219 52% 13%; /* #101C33 */
+    --sidebar-foreground: 216 25% 84%;
+    --sidebar-primary: 223 71% 49%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 38% 14%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 218 39% 13%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-accent: 219 42% 20%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 219 42% 19%;
+    --sidebar-ring: 223 71% 49%;
   }
 }
 
@@ -50,46 +47,55 @@
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
+    font-size: 16px;
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body text-[14px] leading-5 antialiased;
   }
 
   ::selection {
-    background: #1d4ed8;
-    color: #f8fafc;
+    background: #dbeafe;
+    color: #101828;
   }
 }
 
 @layer components {
+  .cr-page-title {
+    @apply text-[24px] font-semibold leading-8 tracking-tight text-heading;
+  }
+
+  .cr-section-title {
+    @apply text-[16px] font-semibold leading-6 tracking-tight text-heading;
+  }
+
   .cr-panel {
-    @apply rounded-[10px] border border-[#1E293B] bg-[#111827];
+    @apply rounded-lg border border-border bg-card shadow-card;
   }
 
   .cr-panel-hover {
-    @apply transition-colors duration-150 hover:border-[#334155];
+    @apply transition-colors duration-150 hover:border-[#D0D5DD];
   }
 
   .cr-label {
-    @apply text-[10px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8];
+    @apply text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground;
   }
 
   .cr-time {
-    @apply font-mono text-[11px] tracking-tight text-[#94A3B8];
+    @apply font-mono text-[12px] tabular-nums tracking-tight text-muted-foreground;
   }
 
   .cr-input {
-    @apply w-full rounded-lg border border-[#1E293B] bg-[#0D1424] text-[13.5px] text-[#F1F5F9] outline-none transition-colors placeholder:text-[#64748B] focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/25;
+    @apply w-full rounded-lg border border-border bg-card text-[14px] text-heading outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20;
   }
 
   .cr-th {
-    @apply bg-[#0D1424] text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94A3B8];
+    @apply bg-surface-subtle text-[12px] font-semibold uppercase tracking-[0.05em] text-muted-foreground;
   }
 
   .cr-row {
-    @apply border-b border-[#1E293B] transition-colors duration-150 hover:bg-[#162033]/70;
+    @apply border-b border-border transition-colors duration-150 hover:bg-surface-subtle;
   }
 }
 

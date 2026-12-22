@@ -16,17 +16,17 @@ export default function ActivityFeed({ items }) {
   }
 
   return (
-    <ul className="divide-y divide-[#1E293B]">
+    <ul className="divide-y divide-border">
       {items.map((item) => (
-        <li key={item.id} className="flex gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-[#162033]/70">
-          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3B82F6]" />
+        <li key={item.id} className="flex items-start gap-3 px-6 py-4 transition-colors duration-150 hover:bg-surface-subtle">
+          <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12.5px] font-medium text-[#F1F5F9]">{item.message}</p>
-            <p className="mt-1 font-mono text-[10.5px] text-[#94A3B8]">
+            <p className="truncate text-[14px] font-medium text-heading">{item.message}</p>
+            <p className="mt-1 font-mono text-[12px] tabular-nums text-muted-foreground">
               {item.resource} · {formatRange(item.start, item.end)} · {formatTimestamp(item.timestamp)}
             </p>
           </div>
-          <span className={cn("h-fit shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium", HISTORY_STATUS_CLASS[item.status])}>
+          <span className={cn("h-fit shrink-0 rounded-full border px-2.5 py-0.5 text-[12px] font-medium", HISTORY_STATUS_CLASS[item.status])}>
             {item.status}
           </span>
         </li>

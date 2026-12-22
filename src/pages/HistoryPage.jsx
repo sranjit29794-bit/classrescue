@@ -10,21 +10,21 @@ export default function HistoryPage() {
   const records = [...state.disruptions].sort((a, b) => b.timestamp - a.timestamp);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">History</h2>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
+          <h2 className="cr-page-title">History</h2>
+          <p className="mt-1 max-w-2xl text-[14px] leading-5 text-muted-foreground">
             Every reported disruption, what it touched, and the exact before-to-after change. Newest first.
           </p>
         </div>
-        <span className="rounded-full border border-[#1E293B] bg-[#0D1424] px-2.5 py-1 font-mono text-[10.5px] text-[#94A3B8]">
+        <span className="rounded-full border border-border bg-card px-3 py-1 font-mono text-[12px] tabular-nums text-muted-foreground">
           {records.length} record{records.length === 1 ? "" : "s"}
         </span>
       </div>
 
       {records.length ? (
-        <ul className="cr-stagger space-y-3">
+        <ul className="cr-stagger space-y-4">
           {records.map((record) => (
             <HistoryEntry key={record.id} record={record} />
           ))}

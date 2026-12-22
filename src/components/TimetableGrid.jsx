@@ -6,11 +6,11 @@ import EntryChip from "@/components/EntryChip";
 export default function TimetableGrid({ groups, mode = "current", onEntryClick, compact = false }) {
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[680px] p-4 sm:p-5">
-        <div className="grid grid-cols-[148px_repeat(3,minmax(0,1fr))] gap-2">
+      <div className="min-w-[680px] p-4 sm:p-6">
+        <div className="grid grid-cols-[156px_repeat(3,minmax(0,1fr))] gap-3">
           <div />
           {SLOTS.map((slot) => (
-            <div key={slot} className="rounded-md bg-[#0D1424] px-2 py-1.5 pl-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#94A3B8]">
+            <div key={slot} className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-[12px] font-medium tabular-nums text-muted-foreground">
               {formatRange(slot, slot + 1)}
             </div>
           ))}
@@ -18,8 +18,8 @@ export default function TimetableGrid({ groups, mode = "current", onEntryClick, 
           {groups.map((group) => (
             <Fragment key={group.key}>
               <div className="flex flex-col justify-center gap-0.5 py-2 pr-2">
-                <span className="truncate text-[13px] font-semibold text-[#F8FAFC]">{group.label}</span>
-                <span className="truncate text-[10px] text-[#64748B]">{group.sub}</span>
+                <span className="truncate text-[14px] font-semibold text-heading">{group.label}</span>
+                <span className="truncate text-[12px] text-muted-foreground">{group.sub}</span>
               </div>
 
               {SLOTS.map((slot) => {
@@ -44,13 +44,13 @@ export default function TimetableGrid({ groups, mode = "current", onEntryClick, 
                     );
                   }
                   return (
-                    <div key={slot} className="flex flex-col gap-1.5">
+                    <div key={slot} className="flex flex-col gap-2">
                       {current ? (
                         <EntryChip entry={current} compact={compact} onClick={onEntryClick ? () => onEntryClick(current) : undefined} />
                       ) : null}
                       {original ? <EntryChip entry={original} variant="original" compact={compact} /> : null}
                       {!current && !original ? (
-                        <div aria-hidden="true" className="min-h-[78px] rounded-lg border border-dashed border-[#1E293B] bg-[#0B1120]/60" />
+                        <div aria-hidden="true" className="min-h-[88px] rounded-lg border border-dashed border-border bg-surface-subtle/80" />
                       ) : null}
                     </div>
                   );
