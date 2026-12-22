@@ -63,6 +63,7 @@ export function classHistory(state, className) {
       if (change.class !== className) return;
       records.push({
         id: `${record.id}-${change.entryId}`,
+        entryId: change.entryId,
         timestamp: record.timestamp,
         message: record.message,
         resource: record.resource,

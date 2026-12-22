@@ -11,22 +11,22 @@ import { buildGroups, dashboardStats, recentActivity, timetableStatus } from "@/
 const BANNER = {
   attention: {
     icon: AlertTriangle,
-    ring: "border-[#FECDD3] bg-[#FFF1F2]",
-    tone: "text-[#BE123C]",
+    ring: "border-[#BE123C]/60 bg-[#3B0A18]/50",
+    tone: "text-[#FDA4AF]",
     title: "Some classes could not be repaired",
     text: "A class is still sitting on an unavailable resource. Report a new disruption or revisit the pending recommendations.",
   },
   recovered: {
     icon: ShieldCheck,
-    ring: "border-[#A5F3FC] bg-[#ECFEFF]",
-    tone: "text-[#0E7490]",
+    ring: "border-[#0E7490]/60 bg-[#083344]/50",
+    tone: "text-[#67E8F9]",
     title: "Timetable recovered and verified",
     text: "Every applied change passed the teacher, class, room, availability and lab checks.",
   },
   clear: {
     icon: CheckCircle2,
-    ring: "border-[#A7F3D0] bg-[#ECFDF5]",
-    tone: "text-[#047857]",
+    ring: "border-[#047857]/60 bg-[#062C22]/50",
+    tone: "text-[#6EE7B7]",
     title: "Original schedule is intact",
     text: "Nothing has been moved yet. The timetable matches the published plan.",
   },
@@ -45,32 +45,32 @@ export default function Dashboard() {
     <div className="space-y-5">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A] sm:text-[30px]">Operations overview</h2>
-          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-[#64748B]">
-            Today runs 10 AM to 1 PM across SY-A and SY-B. Every number below is computed from the live timetable, not a mock.
+          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">Operations overview</h2>
+          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-[#94A3B8]">
+            Today runs 10 AM to 1 PM across SY-A and SY-B. Every figure below is computed directly from the live timetable.
           </p>
         </div>
         <StatusPill status={status} />
       </div>
 
-      <section className="cr-enter rounded-[10px] border border-[#DBEAFE] bg-[#EFF6FF] p-6 shadow-soft sm:p-7">
+      <section className="cr-enter rounded-[10px] border border-[#1E3A8A]/60 bg-[#0F172A] p-6 sm:p-7">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
+            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#60A5FA]">
               <Sparkles className="h-3 w-3" /> Disruption center
             </p>
-            <h3 className="mt-2.5 text-xl font-semibold tracking-tight text-[#0F172A] sm:text-[22px]">Something broke. Let&apos;s repair the day.</h3>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#475569]">
-              Describe it the way you would tell a colleague. ClassRescue finds the affected classes, searches every valid replacement and proves the
-              result clash-free before anything changes.
+            <h3 className="mt-2.5 text-xl font-semibold tracking-tight text-[#F8FAFC] sm:text-[22px]">Something broke. Let&apos;s repair the day.</h3>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#94A3B8]">
+              Describe what changed in plain language. ClassRescue detects affected sessions, finds valid replacements, and checks every constraint
+              before anything is applied.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <ActionButton to="/disrupt" size="lg" icon={Zap}>
               Open Disruption Center
             </ActionButton>
-            <ActionButton to="/timetable" size="lg" variant="secondary" icon={CalendarDays}>
-              Timetable
+            <ActionButton to="/schedule" size="lg" variant="secondary" icon={CalendarDays}>
+              Schedule
             </ActionButton>
           </div>
         </div>
@@ -89,16 +89,16 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className={`flex flex-wrap items-center gap-4 rounded-[10px] border px-5 py-4 shadow-soft ${banner.ring}`}>
-        <span className={`flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white ${banner.tone}`}>
+      <div className={`flex flex-wrap items-center gap-4 rounded-[10px] border px-5 py-4 ${banner.ring}`}>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-lg border border-[#1E293B] bg-[#0D1424] ${banner.tone}`}>
           <BannerIcon className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-[#0F172A]">{banner.title}</p>
-          <p className="mt-0.5 text-[12px] leading-relaxed text-[#475569]">{banner.text}</p>
+          <p className="text-[13px] font-semibold text-[#F8FAFC]">{banner.title}</p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-[#CBD5E1]">{banner.text}</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[10.5px] text-[#64748B]">
+          <span className="rounded-full border border-[#1E293B] bg-[#0D1424] px-2.5 py-1 font-mono text-[10.5px] text-[#94A3B8]">
             {stats.blocks} active block{stats.blocks === 1 ? "" : "s"}
           </span>
           {state.proposal ? (

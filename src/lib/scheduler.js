@@ -112,8 +112,8 @@ export function buildCandidates(entry, working, blocks, minStart) {
 
 function comparator(entry) {
   return (a, b) => {
-    const ka = [a.start === entry.originalStart ? 0 : 1, a.teacher === entry.teacher ? 0 : 1, a.room === entry.room ? 0 : 1, a.load, a.start];
-    const kb = [b.start === entry.originalStart ? 0 : 1, b.teacher === entry.teacher ? 0 : 1, b.room === entry.room ? 0 : 1, b.load, b.start];
+    const ka = [a.start === entry.start ? 0 : 1, a.teacher === entry.teacher ? 0 : 1, a.room === entry.room ? 0 : 1, a.load, a.start];
+    const kb = [b.start === entry.start ? 0 : 1, b.teacher === entry.teacher ? 0 : 1, b.room === entry.room ? 0 : 1, b.load, b.start];
     for (let i = 0; i < ka.length; i += 1) {
       if (ka[i] !== kb[i]) return ka[i] - kb[i];
     }

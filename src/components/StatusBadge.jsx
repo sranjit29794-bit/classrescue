@@ -2,11 +2,11 @@ import { AlertTriangle, CheckCircle2, Circle, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MAP = {
-  original: { label: "Original", icon: Circle, className: "border-[#E2E8F0] bg-[#F1F5F9] text-[#475569]" },
-  modified: { label: "Modified", icon: Pencil, className: "border-[#A5F3FC] bg-[#ECFEFF] text-[#0E7490]" },
-  resolved: { label: "Resolved", icon: CheckCircle2, className: "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]" },
-  unresolved: { label: "Unresolved", icon: AlertTriangle, className: "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]" },
-  warning: { label: "Needs Attention", icon: AlertTriangle, className: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]" },
+  original: { label: "Original", icon: Circle, className: "border-[#334155] bg-[#1E293B]/70 text-[#CBD5E1]" },
+  modified: { label: "Modified", icon: Pencil, className: "border-[#0E7490]/60 bg-[#083344]/60 text-[#67E8F9]" },
+  resolved: { label: "Resolved", icon: CheckCircle2, className: "border-[#047857]/60 bg-[#062C22]/70 text-[#6EE7B7]" },
+  unresolved: { label: "Unresolved", icon: AlertTriangle, className: "border-[#BE123C]/60 bg-[#3B0A18]/60 text-[#FDA4AF]" },
+  warning: { label: "Needs Attention", icon: AlertTriangle, className: "border-[#B45309]/60 bg-[#451A03]/50 text-[#FCD34D]" },
 };
 
 export default function StatusBadge({ status = "original", className, compact = false }) {
@@ -28,8 +28,8 @@ export default function StatusBadge({ status = "original", className, compact = 
 }
 
 export const HISTORY_STATUS_CLASS = {
-  Resolved: "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]",
-  "Partially Resolved": "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
-  Unresolved: "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
-  "No Impact": "border-[#E2E8F0] bg-[#F1F5F9] text-[#475569]",
+  Resolved: "border-[#047857]/60 bg-[#062C22]/70 text-[#6EE7B7]",
+  "Partially Resolved": "border-[#B45309]/60 bg-[#451A03]/50 text-[#FCD34D]",
+  Unresolved: "border-[#BE123C]/60 bg-[#3B0A18]/60 text-[#FDA4AF]",
+  "No Impact": "border-[#334155] bg-[#1E293B]/70 text-[#CBD5E1]",
 };

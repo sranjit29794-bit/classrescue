@@ -32,16 +32,16 @@ export default function Notifications() {
   return (
     <div className="space-y-5">
       <div className="cr-enter">
-        <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A] sm:text-[30px]">Notifications</h2>
-        <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748B]">
+        <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">Notifications</h2>
+        <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
           Student notices are generated the moment you apply a repair. Older notices for the same section are marked superseded.
         </p>
       </div>
 
       {unresolved.length ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 shadow-soft">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#BE123C]" />
-          <p className="flex-1 text-[12px] leading-relaxed text-[#334155]">
+        <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#BE123C]/60 bg-[#3B0A18]/50 px-4 py-3">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#FDA4AF]" />
+          <p className="flex-1 text-[12px] leading-relaxed text-[#E2E8F0]">
             {unresolved.map((entry) => `${entry.class} ${entry.subject}`).join(", ")} {unresolved.length === 1 ? "is" : "are"} unresolved, so no
             rescheduled notice was written for {unresolved.length === 1 ? "it" : "them"}.
           </p>

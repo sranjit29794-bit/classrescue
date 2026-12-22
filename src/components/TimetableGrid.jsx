@@ -10,7 +10,7 @@ export default function TimetableGrid({ groups, mode = "current", onEntryClick, 
         <div className="grid grid-cols-[148px_repeat(3,minmax(0,1fr))] gap-2">
           <div />
           {SLOTS.map((slot) => (
-            <div key={slot} className="rounded-md bg-[#F8FAFC] px-2 py-1.5 pl-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#64748B]">
+            <div key={slot} className="rounded-md bg-[#0D1424] px-2 py-1.5 pl-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#94A3B8]">
               {formatRange(slot, slot + 1)}
             </div>
           ))}
@@ -18,8 +18,8 @@ export default function TimetableGrid({ groups, mode = "current", onEntryClick, 
           {groups.map((group) => (
             <Fragment key={group.key}>
               <div className="flex flex-col justify-center gap-0.5 py-2 pr-2">
-                <span className="truncate text-[13px] font-semibold text-[#0F172A]">{group.label}</span>
-                <span className="truncate text-[10px] text-[#94A3B8]">{group.sub}</span>
+                <span className="truncate text-[13px] font-semibold text-[#F8FAFC]">{group.label}</span>
+                <span className="truncate text-[10px] text-[#64748B]">{group.sub}</span>
               </div>
 
               {SLOTS.map((slot) => {
@@ -50,7 +50,7 @@ export default function TimetableGrid({ groups, mode = "current", onEntryClick, 
                       ) : null}
                       {original ? <EntryChip entry={original} variant="original" compact={compact} /> : null}
                       {!current && !original ? (
-                        <div aria-hidden="true" className="min-h-[78px] rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC]/70" />
+                        <div aria-hidden="true" className="min-h-[78px] rounded-lg border border-dashed border-[#1E293B] bg-[#0B1120]/60" />
                       ) : null}
                     </div>
                   );

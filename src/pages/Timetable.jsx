@@ -36,8 +36,8 @@ export default function Timetable() {
     <div className="space-y-5">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A] sm:text-[30px]">Live timetable</h2>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748B]">
+          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">Live timetable</h2>
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
             The working schedule, the untouched original, and every field that changed.
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function Timetable() {
         <StatusBadge status="modified" />
         <StatusBadge status="resolved" />
         <StatusBadge status="unresolved" />
-        <span className="ml-1 inline-flex items-center gap-1.5 text-[11px] text-[#64748B]">
+        <span className="ml-1 inline-flex items-center gap-1.5 text-[11px] text-[#94A3B8]">
           <MousePointerClick className="h-3.5 w-3.5" /> Click any class for its change history
         </span>
       </div>

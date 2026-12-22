@@ -2,11 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
-  primary: "bg-[#2563EB] text-white border border-[#2563EB] hover:bg-[#1D4ED8] hover:border-[#1D4ED8] shadow-sm",
-  secondary: "bg-white text-[#334155] border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:border-[#CBD5E1] shadow-soft",
-  ghost: "text-[#64748B] border border-transparent hover:text-[#0F172A] hover:bg-[#F1F5F9]",
-  danger: "text-[#BE123C] border border-[#FECDD3] bg-[#FFF1F2] hover:bg-[#FFE4E6]",
-  success: "text-[#047857] border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5]",
+  primary: "bg-[#2563EB] text-white border border-[#2563EB] hover:bg-[#1D4ED8] hover:border-[#1D4ED8]",
+  secondary: "bg-[#162033] text-[#E2E8F0] border border-[#263349] hover:bg-[#1E293B] hover:border-[#334155]",
+  ghost: "text-[#94A3B8] border border-transparent hover:text-[#F8FAFC] hover:bg-[#162033]",
+  danger: "text-[#FDA4AF] border border-[#BE123C]/60 bg-[#3B0A18] hover:bg-[#4C0519]",
+  success: "text-[#6EE7B7] border border-[#047857]/60 bg-[#062C22] hover:bg-[#064E3B]",
 };
 
 const SIZES = {

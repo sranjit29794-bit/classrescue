@@ -14,6 +14,7 @@ import { Route as DisruptRouteImport } from './routes/disrupt'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
+import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TimetableRouteImport } from './routes/timetable'
 
@@ -42,6 +43,11 @@ const RecommendationsRoute = RecommendationsRouteImport.update({
   path: '/recommendations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/notifications': typeof NotificationsRoute
   '/recommendations': typeof RecommendationsRoute
+  '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/timetable': typeof TimetableRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/history': typeof HistoryRoute
   '/notifications': typeof NotificationsRoute
   '/recommendations': typeof RecommendationsRoute
+  '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/timetable': typeof TimetableRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/notifications': typeof NotificationsRoute
   '/recommendations': typeof RecommendationsRoute
+  '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/timetable': typeof TimetableRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/notifications'
     | '/recommendations'
+    | '/schedule'
     | '/settings'
     | '/timetable'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/notifications'
     | '/recommendations'
+    | '/schedule'
     | '/settings'
     | '/timetable'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/notifications'
     | '/recommendations'
+    | '/schedule'
     | '/settings'
     | '/timetable'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   NotificationsRoute: typeof NotificationsRoute
   RecommendationsRoute: typeof RecommendationsRoute
+  ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
   TimetableRoute: typeof TimetableRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecommendationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   NotificationsRoute: NotificationsRoute,
   RecommendationsRoute: RecommendationsRoute,
+  ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
   TimetableRoute: TimetableRoute,
 }

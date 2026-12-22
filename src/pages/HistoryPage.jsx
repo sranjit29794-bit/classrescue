@@ -13,12 +13,12 @@ export default function HistoryPage() {
     <div className="space-y-5">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A] sm:text-[30px]">History</h2>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748B]">
+          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">History</h2>
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
             Every reported disruption, what it touched, and the exact before-to-after change. Newest first.
           </p>
         </div>
-        <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[10.5px] text-[#64748B]">
+        <span className="rounded-full border border-[#1E293B] bg-[#0D1424] px-2.5 py-1 font-mono text-[10.5px] text-[#94A3B8]">
           {records.length} record{records.length === 1 ? "" : "s"}
         </span>
       </div>

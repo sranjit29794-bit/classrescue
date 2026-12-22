@@ -16,13 +16,13 @@ export default function ActivityFeed({ items }) {
   }
 
   return (
-    <ul className="divide-y divide-[#E2E8F0]">
+    <ul className="divide-y divide-[#1E293B]">
       {items.map((item) => (
-        <li key={item.id} className="flex gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-[#F8FAFC]">
-          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+        <li key={item.id} className="flex gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-[#162033]/70">
+          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3B82F6]" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12.5px] font-medium text-[#0F172A]">{item.message}</p>
-            <p className="mt-1 font-mono text-[10.5px] text-[#64748B]">
+            <p className="truncate text-[12.5px] font-medium text-[#F1F5F9]">{item.message}</p>
+            <p className="mt-1 font-mono text-[10.5px] text-[#94A3B8]">
               {item.resource} · {formatRange(item.start, item.end)} · {formatTimestamp(item.timestamp)}
             </p>
           </div>

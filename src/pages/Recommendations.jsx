@@ -8,9 +8,9 @@ import { formatRange } from "@/lib/format";
 import { useStore } from "@/store/ClassRescueContext";
 
 const RESULT_STYLE = {
-  Resolved: { icon: CheckCircle2, tone: "text-[#047857]", ring: "border-[#A7F3D0] bg-[#ECFDF5]" },
-  "Partially Resolved": { icon: AlertTriangle, tone: "text-[#B45309]", ring: "border-[#FDE68A] bg-[#FFFBEB]" },
-  Unresolved: { icon: AlertTriangle, tone: "text-[#BE123C]", ring: "border-[#FECDD3] bg-[#FFF1F2]" },
+  Resolved: { icon: CheckCircle2, tone: "text-[#6EE7B7]", ring: "border-[#047857]/60 bg-[#062C22]/50" },
+  "Partially Resolved": { icon: AlertTriangle, tone: "text-[#FCD34D]", ring: "border-[#B45309]/60 bg-[#451A03]/45" },
+  Unresolved: { icon: AlertTriangle, tone: "text-[#FDA4AF]", ring: "border-[#BE123C]/60 bg-[#3B0A18]/50" },
 };
 
 export default function Recommendations() {
@@ -27,14 +27,14 @@ export default function Recommendations() {
     const Icon = style.icon;
     return (
       <div className="space-y-5">
-        <div className={`cr-enter flex flex-col gap-4 rounded-[10px] border p-6 shadow-soft sm:flex-row sm:items-start ${style.ring}`}>
-          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white ${style.tone}`}>
+        <div className={`cr-enter flex flex-col gap-4 rounded-[10px] border p-6 sm:flex-row sm:items-start ${style.ring}`}>
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#1E293B] bg-[#0D1424] ${style.tone}`}>
             <Icon className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="cr-label">Disruption outcome</p>
-            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#0F172A]">{state.applyResult.status}</h2>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569]">
+            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#F8FAFC]">{state.applyResult.status}</h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#CBD5E1]">
               {state.applyResult.changes} class{state.applyResult.changes === 1 ? "" : "es"} were affected and{" "}
               {state.applyResult.noticesCreated} student notice{state.applyResult.noticesCreated === 1 ? "" : "s"} were generated. The timetable and every
               active block are saved.
@@ -60,8 +60,8 @@ export default function Recommendations() {
     return (
       <div className="space-y-5">
         <div className="cr-enter">
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A] sm:text-[30px]">Recommendations</h2>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748B]">
+          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">Recommendations</h2>
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
             Proposed repairs appear here before anything is applied. Each card proves the replacement against every constraint.
           </p>
         </div>
@@ -99,17 +99,17 @@ export default function Recommendations() {
     <div className="space-y-5">
       <div className="cr-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A] sm:text-[30px]">Recommendations</h2>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748B]">
+          <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-[#F8FAFC] sm:text-[30px]">Recommendations</h2>
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#94A3B8]">
             “{proposal.disruption.message}” — {proposal.disruption.resource} unavailable {formatRange(proposal.disruption.start, proposal.disruption.end)}.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono text-[10.5px] text-[#047857]">
+          <span className="rounded-full border border-[#047857]/60 bg-[#062C22]/70 px-2.5 py-1 font-mono text-[10.5px] text-[#6EE7B7]">
             {resolvedCount} resolved
           </span>
           {unresolvedCount ? (
-            <span className="rounded-full border border-[#FECDD3] bg-[#FFF1F2] px-2.5 py-1 font-mono text-[10.5px] text-[#BE123C]">
+            <span className="rounded-full border border-[#BE123C]/60 bg-[#3B0A18]/60 px-2.5 py-1 font-mono text-[10.5px] text-[#FDA4AF]">
               {unresolvedCount} unresolved
             </span>
           ) : null}
@@ -117,11 +117,11 @@ export default function Recommendations() {
       </div>
 
       {state.applyError ? (
-        <div className="flex gap-3 rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 shadow-soft">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#BE123C]" />
+        <div className="flex gap-3 rounded-[10px] border border-[#BE123C]/60 bg-[#3B0A18]/60 px-4 py-3">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FDA4AF]" />
           <div>
-            <p className="text-[12.5px] font-semibold text-[#BE123C]">Nothing was committed</p>
-            <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#334155]">{state.applyError}</p>
+            <p className="text-[12.5px] font-semibold text-[#FDA4AF]">Nothing was committed</p>
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#E2E8F0]">{state.applyError}</p>
           </div>
         </div>
       ) : null}
@@ -133,7 +133,7 @@ export default function Recommendations() {
       </ul>
 
       <div className="cr-panel sticky bottom-4 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <p className="text-[11.5px] leading-relaxed text-[#64748B]">
+        <p className="text-[11.5px] leading-relaxed text-[#94A3B8]">
           {allUnresolved
             ? "No class can be repaired without breaking a constraint. Recording as unresolved keeps the block and flags the class."
             : "Applying validates the proposed timetable a second time. If a changed class fails a check, nothing is committed."}
